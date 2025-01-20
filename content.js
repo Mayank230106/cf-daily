@@ -38,11 +38,10 @@ function addNewTab() {
     link.style.backgroundColor = '';
   });
 
-  // Add click handler to redirect to the first link by default
+  // Add click handler to redirect to a random problem
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    // Call the function to handle the redirection
-    redirectToNewLink();
+    redirectToRandomProblem();
   });
 
   // Append the elements
@@ -50,10 +49,28 @@ function addNewTab() {
   menuList.appendChild(newTab);
 }
 
-// New function for redirecting to a different link
-function redirectToNewLink() {
-  // Replace this URL with the new link you want
-  window.open('https://codeforces.com/problemset/problem/2061/G', '_blank');
+// Function to fetch and redirect to a random problem
+async function redirectToRandomProblem() {
+  try {
+    // Fetch the problemset API from Codeforces
+    const response = await fetch('https://codeforces.com/api/problemset.problems');
+    const data = await response.json();
+
+    if (data.status === 'OK') {
+      const problems = data.result.problems;
+
+      // Pick a random problem
+      const randomProblem = problems[Math.floor(Math.random() * problems.length)];
+      const problemLink = `https://codeforces.com/problemset/problem/${randomProblem.contestId}/${randomProblem.index}`;
+      
+      // Redirect to the random problem
+      window.open(problemLink, '_blank');
+    } else {
+      console.error('Failed to fetch problems from Codeforces:', data.comment);
+    }
+  } catch (error) {
+    console.error('Error fetching random problem:', error);
+  }
 }
 
 // Run when the page loads
@@ -66,3 +83,4 @@ const observer = new MutationObserver(() => {
 
 // Start observing the document with the configured parameters
 observer.observe(document.body, { childList: true, subtree: true });
+
