@@ -1,30 +1,28 @@
-// Function to get today's 6 AM timestamp
-/*
+// Function to get today's or next day's 6 AM timestamp
 function getSixAMTimestamp() {
   const now = new Date();
-  // Set the time to 6 AM today
-  now.setHours(6, 0, 0, 0);
+  const sixAM = new Date(now);
+  sixAM.setHours(6, 0, 0, 0);
   
-  // If it's already past 6 AM today, set the next 6 AM as tomorrow
-  if (now <= new Date()) {
-    now.setDate(now.getDate() + 1);
+  // If current time is past 6 AM, get next day's 6 AM
+  if (now > sixAM) {
+    sixAM.setDate(sixAM.getDate() + 1);
   }
   
-  return now.getTime(); // Return the timestamp (milliseconds)
+  return sixAM.getTime();
 }
-*/
 
 // Function to fetch a random problem
 function fetchRandomProblem() {
   // Get the timestamp of the next 6 AM
   const nextSixAM = getSixAMTimestamp();
-
+  
   // Check if the daily problem is already fetched for today
   chrome.storage.local.get(["dailyProblem"], (result) => {
     const dailyProblem = result.dailyProblem;
     const currentTime = Date.now();
 
-    // If no problem exists, or it's time for the next day (6 AM), fetch a new problem
+    // If no problem exists, or it's past the stored timestamp, fetch a new problem
     if (!dailyProblem || currentTime >= dailyProblem.timestamp) {
       // Fetch problems from Codeforces API
       fetch("https://codeforces.com/api/problemset.problems")
@@ -32,19 +30,29 @@ function fetchRandomProblem() {
         .then((data) => {
           if (data.status === "OK") {
             const problems = data.result.problems;
-
-            // Select a random problem
-            const randomIndex = Math.floor(Math.random() * problems.length);
-            const problem = problems[randomIndex];
+            
+            // Get today's date at 6 AM for consistent problem selection
+            const today = new Date();
+            today.setHours(6, 0, 0, 0);
+            
+            // Use the date as seed
+            const seed = today.getDate() + 
+                        (today.getMonth() + 1) * 31 + 
+                        today.getFullYear() * 372;
+            
+            // Simple deterministic selection based on the seed
+            const index = seed % problems.length;
+            const problem = problems[index];
 
             // Construct the URL for the selected problem
             const problemUrl = `https://codeforces.com/contest/${problem.contestId}/problem/${problem.index}`;
 
-            // Save the URL and timestamp for 6 AM (next day)
+            // Save the URL and timestamp for next 6 AM
             chrome.storage.local.set({
               dailyProblem: {
                 url: problemUrl,
-                timestamp: nextSixAM, // Set timestamp to next 6 AM
+                timestamp: nextSixAM,
+                index: index
               },
             });
 
@@ -57,23 +65,19 @@ function fetchRandomProblem() {
           console.error("Error fetching Codeforces problems:", error);
         });
     } else {
-      // Use the existing problem if it's within the same 6 AM to 6 AM cycle
-      console.log("Using existing daily problem.");
+      console.log("Using existing daily problem until next 6 AM.");
     }
   });
 }
-
-
 
 // Function to get the daily problem
 function getDailyProblem(sendResponse) {
   chrome.storage.local.get(["dailyProblem"], (result) => {
     const dailyProblem = result.dailyProblem;
     const currentTime = Date.now();
-    const oneDay = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
 
-    if (!dailyProblem || currentTime - dailyProblem.timestamp > oneDay) {
-      // If no problem is stored or 24 hours have passed, fetch a new problem
+    if (!dailyProblem || currentTime >= dailyProblem.timestamp) {
+      // If no problem is stored or we've passed the timestamp, fetch a new problem
       fetchRandomProblem();
       setTimeout(() => {
         chrome.storage.local.get(["dailyProblem"], (updatedResult) => {
