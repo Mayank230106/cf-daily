@@ -51,27 +51,76 @@ function addNewTab() {
 
 // Function to fetch and redirect to a random problem
 async function redirectToRandomProblem() {
+  const getSixAMTimestamp = () => {
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000; // IST offset in milliseconds
+    const istNow = new Date(now.getTime() + istOffset);
+
+    // Set the time to 6 AM IST
+    istNow.setUTCHours(6, 0, 0, 0);
+
+    // If current time is past 6 AM IST, move to the next day
+    if (now > istNow) {
+      istNow.setDate(istNow.getDate() + 1);
+    }
+
+    return istNow.getTime() - istOffset; // Convert back to local timezone
+  };
+
+  const getStartOfDay = () => {
+    const now = new Date();
+    const istOffset = 5.5 * 60 * 60 * 1000; // IST offset in milliseconds
+    const istNow = new Date(now.getTime() + istOffset);
+
+    // Set time to 6 AM IST of today
+    istNow.setUTCHours(6, 0, 0, 0);
+
+    return istNow.getTime() - istOffset; // Convert back to local timezone
+  };
+
   try {
-    // Fetch the problemset API from Codeforces
-    const response = await fetch('https://codeforces.com/api/problemset.problems');
-    const data = await response.json();
+    // Retrieve stored problem and timestamp
+    const storedData = JSON.parse(localStorage.getItem("dailyProblem"));
+    const currentTime = Date.now();
+    const startOfDay = getStartOfDay();
+    const nextSixAM = getSixAMTimestamp();
 
-    if (data.status === 'OK') {
-      const problems = data.result.problems;
+    if (!storedData || storedData.timestamp !== startOfDay) {
+      // If no stored problem or timestamp doesn't match today, fetch a new one
+      const response = await fetch("https://codeforces.com/api/problemset.problems");
+      const data = await response.json();
 
-      // Pick a random problem
-      const randomProblem = problems[Math.floor(Math.random() * problems.length)];
-      const problemLink = `https://codeforces.com/problemset/problem/${randomProblem.contestId}/${randomProblem.index}`;
-      
-      // Redirect to the random problem
-      window.open(problemLink, '_blank');
+      if (data.status === "OK") {
+        const problems = data.result.problems;
+
+        // Use the date (start of the day) as a seed for deterministic selection
+        const seed = startOfDay; // Unique timestamp for the day
+        const index = seed % problems.length;
+
+        const selectedProblem = problems[index];
+        const problemLink = `https://codeforces.com/problemset/problem/${selectedProblem.contestId}/${selectedProblem.index}`;
+
+        // Save the problem and the start of day timestamp
+        localStorage.setItem(
+          "dailyProblem",
+          JSON.stringify({ url: problemLink, timestamp: startOfDay })
+        );
+
+        console.log("New daily problem set:", problemLink);
+        window.open(problemLink, "_blank");
+      } else {
+        console.error("Failed to fetch problems from Codeforces:", data.comment);
+      }
     } else {
-      console.error('Failed to fetch problems from Codeforces:', data.comment);
+      // Use the stored problem
+      console.log("Using stored daily problem:", storedData.url);
+      window.open(storedData.url, "_blank");
     }
   } catch (error) {
-    console.error('Error fetching random problem:', error);
+    console.error("Error fetching random problem:", error);
   }
 }
+
 
 // Run when the page loads
 addNewTab();
