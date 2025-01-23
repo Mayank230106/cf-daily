@@ -1,0 +1,55 @@
+/* Brutalist CSS with Rectangular Symmetry */
+
+body {
+    font-family: 'Courier New', Courier, monospace; /* Monospaced brutalist font */
+    background-color: #f2f2f2; /* Light gray background */
+    color: #000; /* Bold black text */
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh; /* Full viewport height */
+  }
+  
+  .container {
+    width: 600px; /* Fixed width for symmetry */
+    border: 5px solid #000; /* Bold black border */
+    background-color: #fff; /* White background */
+    box-shadow: 15px 15px 0 #000; /* Brutalist shadow */
+    text-align: center;
+    padding: 20px;
+  }
+  
+  h1 {
+    font-size: 3rem;
+    font-weight: bold;
+    margin: 0;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    color: #ff0000; /* Bright red headline */
+    border-bottom: 3px solid #000; /* Black underline */
+    padding-bottom: 10px;
+  }
+  
+  p {
+    font-size: 1.25rem;
+    margin: 0;
+    color: #000;
+  }
+  
+  a {
+    font-weight: bold;
+    color: #0000ff; /* Bright blue */
+    text-decoration: none;
+    border-bottom: 2px solid #000; /* Underline mimic */
+    padding: 2px 4px;
+  }
+  
+  a:hover {
+    color: #ff0000; /* Bright red on hover */
+    background-color: #000; /* Black background */
+    border-bottom: none;
+    text-decoration: none;
+  }
+  
