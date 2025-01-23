@@ -3,100 +3,190 @@ function getSixAMTimestamp() {
   const now = new Date();
   const sixAM = new Date(now);
   sixAM.setHours(6, 0, 0, 0);
-  
+
   // If current time is past 6 AM, get next day's 6 AM
   if (now > sixAM) {
     sixAM.setDate(sixAM.getDate() + 1);
   }
-  
+
   return sixAM.getTime();
 }
 
-// Function to fetch a random problem
-function fetchRandomProblem() {
-  // Get the timestamp of the next 6 AM
+// Function to fetch a random problem within the specified range and topic
+async function fetchRandomProblem(minRating, maxRating, topic) {
   const nextSixAM = getSixAMTimestamp();
-  
-  // Check if the daily problem is already fetched for today
-  chrome.storage.local.get(["dailyProblem"], (result) => {
-    const dailyProblem = result.dailyProblem;
-    const currentTime = Date.now();
 
-    // If no problem exists, or it's past the stored timestamp, fetch a new problem
-    if (!dailyProblem || currentTime >= dailyProblem.timestamp) {
-      // Fetch problems from Codeforces API
-      fetch("https://codeforces.com/api/problemset.problems")
-        .then((response) => response.json())
-        .then((data) => {
-          if (data.status === "OK") {
-            const problems = data.result.problems;
-            
-            // Get today's date at 6 AM for consistent problem selection
-            const today = new Date();
-            today.setHours(6, 0, 0, 0);
-            
-            // Use the date as seed
-            const seed = today.getDate() + 
-                        (today.getMonth() + 1) * 31 + 
-                        today.getFullYear() * 372;
-            
-            // Simple deterministic selection based on the seed
-            const index = seed % problems.length;
-            const problem = problems[index];
+  try {
+    const response = await fetch("https://codeforces.com/api/problemset.problems");
+    const data = await response.json();
 
-            // Construct the URL for the selected problem
-            const problemUrl = `https://codeforces.com/contest/${problem.contestId}/problem/${problem.index}`;
+    if (data.status === "OK") {
+      let problems = data.result.problems.filter(
+        (problem) => problem.rating >= minRating && problem.rating <= maxRating
+      );
 
-            // Save the URL and timestamp for next 6 AM
-            chrome.storage.local.set({
-              dailyProblem: {
-                url: problemUrl,
-                timestamp: nextSixAM,
-                index: index
-              },
-            });
+      if (topic) {
+        problems = problems.filter((problem) =>
+          problem.tags.includes(topic.toLowerCase())
+        );
+      }
 
-            console.log("New daily problem set:", problemUrl);
-          } else {
-            console.error("Failed to fetch Codeforces problems.");
-          }
-        })
-        .catch((error) => {
-          console.error("Error fetching Codeforces problems:", error);
-        });
+      if (problems.length === 0) {
+        console.error("No problems found in the specified range and topic.");
+        return null;
+      }
+
+      const today = new Date();
+      today.setHours(6, 0, 0, 0);
+      const seed = today.getDate() + (today.getMonth() + 1) * 31 + today.getFullYear() * 372;
+      const index = seed % problems.length;
+      const problem = problems[index];
+      const problemUrl = `https://codeforces.com/contest/${problem.contestId}/problem/${problem.index}`;
+
+      // Save the daily problem and timestamp
+      await chrome.storage.local.set({
+        dailyProblem: {
+          url: problemUrl,
+          timestamp: nextSixAM,
+        },
+      });
+
+      console.log("New daily problem set:", problemUrl);
+      return problemUrl;
     } else {
-      console.log("Using existing daily problem until next 6 AM.");
+      console.error("Failed to fetch Codeforces problems:", data.comment);
+      return null;
     }
-  });
+  } catch (error) {
+    console.error("Error fetching Codeforces problems:", error);
+    return null;
+  }
 }
 
 // Function to get the daily problem
-function getDailyProblem(sendResponse) {
-  chrome.storage.local.get(["dailyProblem"], (result) => {
-    const dailyProblem = result.dailyProblem;
-    const currentTime = Date.now();
+async function getDailyProblem(sendResponse) {
+  const { dailyProblem, range, topic } = await chrome.storage.local.get(["dailyProblem", "range", "topic"]);
+  const currentTime = Date.now();
 
-    if (!dailyProblem || currentTime >= dailyProblem.timestamp) {
-      // If no problem is stored or we've passed the timestamp, fetch a new problem
-      fetchRandomProblem();
-      setTimeout(() => {
-        chrome.storage.local.get(["dailyProblem"], (updatedResult) => {
-          sendResponse({ url: updatedResult.dailyProblem.url });
-        });
-      }, 1000); // Give some time for fetchRandomProblem to save the new URL
+  if (!dailyProblem || currentTime >= dailyProblem.timestamp) {
+    // Fetch a new problem if no problem exists or the timestamp has expired
+    const problemUrl = await fetchRandomProblem(range.minRating, range.maxRating, topic);
+    if (problemUrl) {
+      sendResponse({ url: problemUrl });
     } else {
-      // Return the existing daily problem
-      sendResponse({ url: dailyProblem.url });
+      sendResponse({ error: "Failed to fetch a new problem." });
     }
-  });
+  } else {
+    // Use the existing daily problem
+    sendResponse({ url: dailyProblem.url });
+  }
+}
 
-  // Required to indicate asynchronous response
-  return true;
+// Function to get user activity data
+function getUserActivity(sendResponse) {
+  chrome.storage.local.get(["userActivity"], (result) => {
+    const userActivity = result.userActivity || {};
+    sendResponse({ data: userActivity });
+  });
+}
+
+// Function to get the current range
+function getRange(sendResponse) {
+  chrome.storage.local.get(["range"], (result) => {
+    const range = result.range || { minRating: 800, maxRating: 3500 };
+    sendResponse({ range });
+  });
+}
+
+// Function to set the range
+async function setRange(minRating, maxRating, sendResponse) {
+  const { rangeLastUpdated } = await chrome.storage.local.get(["rangeLastUpdated"]);
+  const today = new Date().toDateString();
+
+  if (rangeLastUpdated === today) {
+    sendResponse({ success: false });
+  } else {
+    await chrome.storage.local.set({
+      range: { minRating, maxRating },
+      rangeLastUpdated: today,
+    });
+    sendResponse({ success: true });
+  }
+}
+
+// Function to get the current topic
+function getTopic(sendResponse) {
+  chrome.storage.local.get(["topic"], (result) => {
+    const topic = result.topic || "";
+    sendResponse({ topic });
+  });
+}
+
+// Function to set the topic
+async function setTopic(topic, sendResponse) {
+  const { topicLastUpdated } = await chrome.storage.local.get(["topicLastUpdated"]);
+  const today = new Date();
+  const fiveDaysAgo = new Date(today);
+  fiveDaysAgo.setDate(today.getDate() - 5);
+
+  if (topicLastUpdated && new Date(topicLastUpdated) > fiveDaysAgo) {
+    sendResponse({ success: false });
+  } else {
+    await chrome.storage.local.set({
+      topic,
+      topicLastUpdated: today.toISOString(),
+    });
+    sendResponse({ success: true });
+  }
+}
+
+// Function to fetch topics from Codeforces
+async function getTopics(sendResponse) {
+  try {
+    const response = await fetch("https://codeforces.com/api/problemset.problems");
+    const data = await response.json();
+
+    if (data.status === "OK") {
+      const problems = data.result.problems;
+      const topics = new Set();
+
+      problems.forEach((problem) => {
+        problem.tags.forEach((tag) => topics.add(tag));
+      });
+
+      sendResponse({ topics: Array.from(topics) });
+    } else {
+      console.error("Failed to fetch Codeforces problems:", data.comment);
+      sendResponse({ topics: [] });
+    }
+  } catch (error) {
+    console.error("Error fetching Codeforces problems:", error);
+    sendResponse({ topics: [] });
+  }
 }
 
 // Listener for messages from content scripts
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (message.action === "getRandomProblem") {
+  if (message.action === "getDailyProblem") {
     getDailyProblem(sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "getUserActivity") {
+    getUserActivity(sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "getRange") {
+    getRange(sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "setRange") {
+    setRange(message.minRating, message.maxRating, sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "getTopic") {
+    getTopic(sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "setTopic") {
+    setTopic(message.topic, sendResponse);
+    return true; // Required for asynchronous response
+  } else if (message.action === "getTopics") {
+    getTopics(sendResponse);
+    return true; // Required for asynchronous response
   }
 });

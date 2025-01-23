@@ -7,5 +7,37 @@
 <body>
   <h1>CF Daily</h1>
   <p>Click the CF Daily tab on Codeforces to view today's problem!</p>
+
+  <!-- Heatmap and Streak Container -->
+  <div id="heatmap-container">
+    <div id="heatmap-title">CF Daily Heatmap</div>
+    <div id="heatmap-grid"></div>
+    <div id="streak-counter">Streak: 0 days</div>
+  </div>
+
+  <!-- Range Input Section -->
+  <div id="range-container">
+    <h2>Set Problem Range</h2>
+    <label for="min-rating">Min Rating:</label>
+    <input type="number" id="min-rating" min="800" max="3500" step="100" placeholder="800">
+    <label for="max-rating">Max Rating:</label>
+    <input type="number" id="max-rating" min="800" max="3500" step="100" placeholder="3500">
+    <button id="set-range">Set Range</button>
+    <p id="range-status"></p>
+  </div>
+
+  <!-- Topic Input Section -->
+  <div id="topic-container">
+    <h2>Set Problem Topic</h2>
+    <label for="topic">Topic:</label>
+    <select id="topic">
+      <option value="">Random (No Specific Topic)</option>
+      <!-- Topics will be dynamically populated here -->
+    </select>
+    <button id="set-topic">Set Topic</button>
+    <p id="topic-status"></p>
+  </div>
+
+  <script src="popup.js"></script>
 </body>
 </html>
