@@ -30,6 +30,8 @@ function addNewTab() {
     font-family: verdana, arial, sans-serif;
     font-weight: bold;
     font-size: 11px;
+    border-radius: 4px;
+    transition: background-color 0.2s;
   `;
 
   // Add hover effect
@@ -64,55 +66,46 @@ async function redirectToDailyProblem() {
   }
 }
 
-// Function to render the heatmap and streak counter
-
-
-// Function to get heatmap color based on activity
-function getHeatmapColor(date, data) {
-  const dateKey = date.toISOString().split('T')[0];
-  const activity = data[dateKey];
-
-  if (activity === 'daily') {
-    return '#FFD700'; // Golden for daily problem solved
-  } else if (activity === 'other') {
-    return '#00FF00'; // Green for other problems solved
-  } else {
-    return '#CCCCCC'; // Grey for no activity
+// Function to check if the current problem is solved
+function checkIfProblemSolved() {
+  const solvedElement = document.querySelector('.verdict-accepted'); // Example selector for a solved problem
+  if (solvedElement) {
+    const problemUrl = window.location.href;
+    chrome.runtime.sendMessage({ action: "checkIfDailyProblem", url: problemUrl }, (response) => {
+      if (response && response.isDaily) {
+        markProblemAsSolved(true); // Mark as daily problem solved
+      } else {
+        markProblemAsSolved(false); // Mark as other problem solved
+      }
+    });
   }
 }
 
-// Function to calculate the streak
-function calculateStreak(data) {
-  const today = new Date();
-  let streak = 0;
+// Function to mark a problem as solved
+async function markProblemAsSolved(isDaily) {
+  const today = new Date().toISOString().split('T')[0];
+  const { userActivity } = await chrome.storage.local.get(["userActivity"]);
+  const updatedActivity = userActivity || {};
 
-  while (streak < 30) {
-    const dateKey = today.toISOString().split('T')[0];
-    if (data[dateKey] === 'daily') {
-      streak++;
-      today.setDate(today.getDate() - 1);
-    } else {
-      break;
-    }
-  }
+  // Update the activity for today
+  updatedActivity[today] = isDaily ? 'daily' : 'other';
 
-  return streak;
+  // Save the updated activity
+  await chrome.storage.local.set({ userActivity: updatedActivity });
+
+  // Notify the popup to re-render the heatmap
+  chrome.runtime.sendMessage({ action: "updateHeatmap" });
 }
 
-// Fetch user activity data and render heatmap
-chrome.runtime.sendMessage({ action: "getUserActivity" }, (response) => {
-  if (response && response.data) {
-    renderHeatmapAndStreak(response.data);
-  }
-});
-
-// Run when the page loads
-addNewTab();
-
-// Also run when the URL changes (for single-page app navigation)
+// Monitor the page for changes (e.g., when the verdict is updated)
 const observer = new MutationObserver(() => {
-  addNewTab();
+  addNewTab(); // Ensure the CF Daily tab is added if the page changes
+  checkIfProblemSolved(); // Check if the problem is solved
 });
 
 // Start observing the document with the configured parameters
 observer.observe(document.body, { childList: true, subtree: true });
+
+// Run when the page loads
+addNewTab();
+checkIfProblemSolved(); // Check if the problem is solved on initial load

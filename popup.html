@@ -11,6 +11,7 @@
   <!-- Heatmap and Streak Container -->
   <div id="heatmap-container">
     <div id="heatmap-title">CF Daily Heatmap</div>
+    <div id="heatmap-loading">Loading...</div>
     <div id="heatmap-grid"></div>
     <div id="streak-counter">Streak: 0 days</div>
   </div>
@@ -19,10 +20,11 @@
   <div id="range-container">
     <h2>Set Problem Range</h2>
     <label for="min-rating">Min Rating:</label>
-    <input type="number" id="min-rating" min="800" max="3500" step="100" placeholder="800">
+    <input type="number" id="min-rating" min="800" max="3500" step="100" value="1300">
     <label for="max-rating">Max Rating:</label>
-    <input type="number" id="max-rating" min="800" max="3500" step="100" placeholder="3500">
+    <input type="number" id="max-rating" min="800" max="3500" step="100" value="1800">
     <button id="set-range">Set Range</button>
+    <button id="reset-range">Reset Range</button>
     <p id="range-status"></p>
   </div>
 
@@ -35,6 +37,7 @@
       <!-- Topics will be dynamically populated here -->
     </select>
     <button id="set-topic">Set Topic</button>
+    <button id="reset-topic">Reset Topic</button>
     <p id="topic-status"></p>
   </div>
 
