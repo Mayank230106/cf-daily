@@ -15,33 +15,40 @@ function addNewTab() {
   link.href = '#';
   link.textContent = 'DAILY';
 
-  // Style the new tab to match Codeforces design
-  newTab.style.cssText = `
-    display: inline-block;
-    margin: 0;
-    padding: 0;
-  `;
+// Style the new tab to match the upper menu design
+newTab.style.cssText = `
+  display: inline-block;
+  margin: 0;
+  padding: 0;
+  vertical-align: middle; /* Align vertically with other tabs */
+  font-family: 'Cuprum', sans-serif !important; /* Match font family */
+  float: left; /* Match float property */
+  list-style: none; /* Remove list styling */
+  margin-right: 1.2em; /* Match margin */
+  padding-bottom: 1px; /* Match padding */
+  position: relative; /* Match position */
+  top: 5px; /* Match vertical offset */
+`;
 
-  link.style.cssText = `
-    display: inline-block;
-    padding: 4px 0.75em;
-    text-decoration: none;
-    color: black;
-    font-family: verdana, arial, sans-serif;
-    font-weight: bold;
-    font-size: 11px;
-    border-radius: 4px;
-    transition: background-color 0.2s;
-  `;
+link.style.cssText = `
+  display: inline-block;
+  padding: 4px 0.5em; /* Match padding */
+  text-decoration: none;
+  color: black; /* Text color */
+  font-weight: normal; /* Use normal font weight */
+  font-size: 1.5rem; /* Match font size */
+  line-height: 1; /* Match line height */
+  font-family: 'Cuprum', sans-serif !important; /* Match font family */
+`;
 
-  // Add hover effect
-  link.addEventListener('mouseover', () => {
-    link.style.backgroundColor = '#e1e1e1';
-  });
+// Add hover effect
+link.addEventListener('mouseover', () => {
+  link.style.color = '#555'; /* Darker text color on hover */
+});
 
-  link.addEventListener('mouseout', () => {
-    link.style.backgroundColor = '';
-  });
+link.addEventListener('mouseout', () => {
+  link.style.color = 'black'; /* Revert to original text color */
+});
 
   // Add click handler to redirect to the daily problem
   link.addEventListener('click', (e) => {
