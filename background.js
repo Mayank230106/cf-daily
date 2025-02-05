@@ -95,26 +95,48 @@ function getUserActivity(sendResponse) {
 }
 
 // Function to get the current range
+// Function to get the current range
 function getRange(sendResponse) {
   chrome.storage.local.get(["range"], (result) => {
     const range = result.range || { minRating: 1300, maxRating: 1800 }; // Default range
     sendResponse({ range });
   });
 }
-
+// Function to set the range
 // Function to set the range
 async function setRange(minRating, maxRating, sendResponse) {
+  // Validate input
+  if (
+    typeof minRating !== "number" ||
+    typeof maxRating !== "number" ||
+    minRating < 800 ||
+    maxRating > 3500 ||
+    minRating > maxRating
+  ) {
+    sendResponse({ success: false, error: "Invalid range. Min rating must be >= 800, max rating must be <= 3500, and min <= max." });
+    return;
+  }
+
+  // Get the last updated date
   const { rangeLastUpdated } = await chrome.storage.local.get(["rangeLastUpdated"]);
   const today = new Date().toDateString();
 
+  // Check if the range was already updated today
   if (rangeLastUpdated === today) {
-    sendResponse({ success: false });
-  } else {
+    sendResponse({ success: false, error: "You can only change the range once per day." });
+    return;
+  }
+
+  // Save the new range and update the last updated date
+  try {
     await chrome.storage.local.set({
       range: { minRating, maxRating },
       rangeLastUpdated: today,
     });
     sendResponse({ success: true });
+  } catch (error) {
+    console.error("Error saving range:", error);
+    sendResponse({ success: false, error: "Failed to save range. Please try again." });
   }
 }
 

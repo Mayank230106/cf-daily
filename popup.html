@@ -1,46 +1,88 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>CF Daily</title>
-  <link href="styles.css" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codeforces Helper</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 10px;
+            width: 300px;
+        }
+        .heatmap-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2px;
+            margin-top: 10px;
+        }
+        .heatmap-cell {
+            width: 15px;
+            height: 15px;
+            border-radius: 3px;
+        }
+        #streak-counter {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .input-container {
+            margin-top: 10px;
+        }
+        .input-container label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .input-container input,
+        .input-container select {
+            width: 100%;
+            padding: 5px;
+            margin-bottom: 10px;
+        }
+        .input-container button {
+            width: 100%;
+            padding: 5px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .input-container button:hover {
+            background-color: #0056b3;
+        }
+    </style>
 </head>
 <body>
-  <h1>CF Daily</h1>
-  <p>Click the CF Daily tab on Codeforces to view today's problem!</p>
 
-  <!-- Heatmap and Streak Container -->
-  <div id="heatmap-container">
-    <div id="heatmap-title">CF Daily Heatmap</div>
-    <div id="heatmap-loading">Loading...</div>
-    <div id="heatmap-grid"></div>
+    <h3>CODEFORCES DAILY</h3>
+    
+    <div id="heatmap-loading">Loading heatmap...</div>
+    <div class="heatmap-container" id="heatmap-grid"></div>
     <div id="streak-counter">Streak: 0 days</div>
-  </div>
 
-  <!-- Range Input Section -->
-  <div id="range-container">
-    <h2>Set Problem Range</h2>
-    <label for="min-rating">Min Rating:</label>
-    <input type="number" id="min-rating" min="800" max="3500" step="100" value="1300">
-    <label for="max-rating">Max Rating:</label>
-    <input type="number" id="max-rating" min="800" max="3500" step="100" value="1800">
-    <button id="set-range">Set Range</button>
-    <button id="reset-range">Reset Range</button>
-    <p id="range-status"></p>
-  </div>
+    <div class="input-container">
+        <label for="min-rating">Min Rating:</label>
+        <input type="number" id="min-rating" min="800" max="3500" step="100">
+        
+        <label for="max-rating">Max Rating:</label>
+        <input type="number" id="max-rating" min="800" max="3500" step="100">
 
-  <!-- Topic Input Section -->
-  <div id="topic-container">
-    <h2>Set Problem Topic</h2>
-    <label for="topic">Topic:</label>
-    <select id="topic">
-      <option value="">Random (No Specific Topic)</option>
-      <!-- Topics will be dynamically populated here -->
-    </select>
-    <button id="set-topic">Set Topic</button>
-    <button id="reset-topic">Reset Topic</button>
-    <p id="topic-status"></p>
-  </div>
+        <button id="set-range">Set Range</button>
 
-  <script src="popup.js"></script>
+        <div id="range-status">Current Range: 1300 - 1800</div>
+    </div>
+
+    <div class="input-container">
+        <label for="topic">Choose Topic:</label>
+        <select id="topic">
+            <option value="">Random</option>
+        </select>
+
+        <button id="set-topic">Set Topic</button>
+
+        <div id="topic-status">Current Topic: Random</div>
+    </div>
+
+    <script src="popup.js"></script>
+
 </body>
 </html>
