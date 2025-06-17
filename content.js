@@ -15,7 +15,7 @@ function addNewTab() {
   link.href = '#';
   link.textContent = 'DAILY';
 
-  // Style the new tab to match the upper menu design
+// Style the new tab to match the upper menu design
 newTab.style.cssText = `
 display: inline-block;
 margin: 0;

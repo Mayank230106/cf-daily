@@ -95,14 +95,13 @@ function getUserActivity(sendResponse) {
 }
 
 // Function to get the current range
-// Function to get the current range
 function getRange(sendResponse) {
   chrome.storage.local.get(["range"], (result) => {
     const range = result.range || { minRating: 1300, maxRating: 1800 }; // Default range
     sendResponse({ range });
   });
 }
-// Function to set the range
+
 // Function to set the range
 async function setRange(minRating, maxRating, sendResponse) {
   // Validate input
@@ -198,34 +197,34 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true; // Required for asynchronous response
   } else if (message.action === "getUserActivity") {
     getUserActivity(sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "getRange") {
     getRange(sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "setRange") {
     setRange(message.minRating, message.maxRating, sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "getTopic") {
     getTopic(sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "setTopic") {
     setTopic(message.topic, sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "getTopics") {
     getTopics(sendResponse);
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "checkIfDailyProblem") {
     chrome.storage.local.get(["dailyProblem"], (result) => {
       const dailyProblem = result.dailyProblem;
       const isDaily = dailyProblem && dailyProblem.url === message.url;
       sendResponse({ isDaily });
     });
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   } else if (message.action === "updateHeatmap") {
     // Notify the popup to re-render the heatmap
     chrome.runtime.sendMessage({ action: "reloadHeatmap" });
     sendResponse({ success: true });
-    return true; // Required for asynchronous response
+    return true; // --------------||------------------
   }
 });
 
