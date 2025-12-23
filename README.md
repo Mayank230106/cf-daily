@@ -11,7 +11,7 @@ This Chrome extension adds a "CF Daily" tab to Codeforces website that shows dai
 
 ## Features
 
-- Adds a new "CF Daily" tab to Codeforces navigation
-- Shows a list of daily programming problems
-- Displays problem difficulty levels
-- Links directly to problem pages
+- Adds a new "CF Daily" tab to Codeforces navigation.
+- Shows a list of daily programming problems.
+- Displays problem difficulty levels.
+- Links directly to problem pages.
